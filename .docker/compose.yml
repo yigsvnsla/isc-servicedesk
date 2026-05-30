@@ -1,0 +1,192 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: 3
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: isc_shared_db
+    labels:
+      app: isc-servicedesk
+      tier: data
+    env_file:
+      - ../.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 384M
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    container_name: isc_shared_redis
+    labels:
+      app: isc-servicedesk
+      tier: data
+    command: redis-server --save "" --maxmemory 96mb --maxmemory-policy allkeys-lru --appendonly no
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 96M
+    logging: *default-logging
+
+  kaneo:
+    image: ghcr.io/usekaneo/kaneo:latest
+    container_name: isc_kaneo_app
+    labels:
+      app: isc-servicedesk
+      tier: app
+    ports:
+      - "5173:5173"
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5173/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 256M
+    logging: *default-logging
+
+  libredesk-db-init:
+    image: postgres:16-alpine
+    container_name: isc_libredesk_db_init
+    labels:
+      app: isc-servicedesk
+      tier: init
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    stop_grace_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 64M
+    logging: *default-logging
+    command:
+      - sh
+      - -c
+      - |
+        export PGPASSWORD="$$POSTGRES_PASSWORD"
+        for DB in libredesk_db kaneo_db; do
+          EXISTS=$$(psql -h postgres -U "$$POSTGRES_USER" -d postgres -tAc \
+            "SELECT 1 FROM pg_database WHERE datname='$$DB'")
+          if [ "$$EXISTS" = "1" ]; then
+            echo ">>> [db-init] $$DB ya existe ✓"
+          else
+            echo ">>> [db-init] Creando $$DB..."
+            psql -h postgres -U "$$POSTGRES_USER" -d postgres \
+              -c "CREATE DATABASE $$DB;"
+            psql -h postgres -U "$$POSTGRES_USER" -d postgres \
+              -c "GRANT ALL PRIVILEGES ON DATABASE $$DB TO $$POSTGRES_USER;"
+            echo ">>> [db-init] $$DB creada ✓"
+          fi
+        done
+        echo ">>> [db-init] Completado"
+
+  libredesk:
+    image: libredesk/libredesk:latest
+    container_name: isc_libredesk_app
+    labels:
+      app: isc-servicedesk
+      tier: app
+    restart: on-failure
+    stop_grace_period: 30s
+    ports:
+      - "9090:9090"
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      libredesk-db-init:
+        condition: service_completed_successfully
+    volumes:
+      - libredesk_uploads:/libredesk/uploads:rw
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 256M
+    logging: *default-logging
+    command:
+      - sh
+      - -c
+      - |
+        ./libredesk --install --idempotent-install --yes --config "" && \
+        ./libredesk --upgrade --yes --config "" && \
+        exec ./libredesk --config ""
+
+  minio:
+    image: minio/minio:latest
+    container_name: isc_minio_storage
+    labels:
+      app: isc-servicedesk
+      tier: storage
+    command: server /data --console-address ":9001"
+    env_file:
+      - ../.env
+    ports:
+      - "9000:9000"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+  minio_data:
+  redis_data:
+  libredesk_uploads:
