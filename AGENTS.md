@@ -1,76 +1,111 @@
 # ISC ServiceDesk — agent guide
 
-Infrastructure-as-code repo. No application code, no tests, no build system.
+Two layers: **infrastructure** (Podman Compose) and **application** (Bun/Elysia integration bridge).
 
-## Infrastructure
-
-All services run via **Podman** (not Docker). Commands must run from repo root (where `.env` lives):
+## Quick reference
 
 ```bash
+# Dev server (Elysia on :3000)
+bun run dev
+
+# Infrastructure
 podman compose -f .docker/compose.yml up -d
 podman compose -f .docker/compose.yml down
 podman compose -f .docker/compose.yml logs -f <service>
 ```
 
-## Services
+## Application (Bun + Elysia)
 
-| Service    | Container name       | Port(s)  | Resource limits     | Notes                               |
-|------------|----------------------|----------|---------------------|-------------------------------------|
-| PostgreSQL | `isc_shared_db`      | —①      | 384M / 1.0 CPU      | v16-alpine, DB init via sidecar     |
-| Redis      | `isc_shared_redis`   | —①      | 96M / 0.25 CPU      | v7-alpine, no RDB/AOF, LRU eviction |
-| Kaneo      | `isc_kaneo_app`      | 5173     | 256M / 0.75 CPU     | kanban board                        |
-| LibreDesk  | `isc_libredesk_app`  | 9090     | 256M / 0.75 CPU     | helpdesk, reads config from env     |
-| MinIO      | `isc_minio_storage`  | 9000     | 256M / 0.5 CPU      | S3-compatible (console 9001 interno)|
+| What | How |
+|------|-----|
+| Runtime | Bun (not Node.js) — `bun run dev` alias of `bun run --watch src/index.ts` |
+| Framework | ElysiaJS — entrypoint `src/index.ts`, port 3000 |
+| Lockfile | `bun.lock` (ignore `package-lock.json`) |
+| Tests | None (`npm test` is a no-op) |
+| Lint/typecheck | None — verify manually via `bun run src/index.ts` |
+| ElysiaJS skill | Installed at `.agents/skills/elysiajs/` — load with `skill` tool |
 
-① Postgres (5432) and Redis (6379) are **not exposed** to the host — only accessible via the internal compose network.
+### Integration bridge (Kaneo ↔ LibreDesk)
 
-## Resource limits
+The Elysia app connects Kaneo (kanban) and LibreDesk (helpdesk) bidirectionally via webhooks:
 
-Every service has `deploy.resources.limits` to prevent any container from starving the host. These are set conservatively for a machine with ~31 GB RAM / 8 cores.
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /webhooks/libredesk` | Receives LibreDesk events → creates/updates Kaneo tasks |
+| `POST /webhooks/kaneo` | Receives Kaneo events → creates/updates LibreDesk conversations |
+| `GET /health` | Health check |
 
-## Logging
+Event mapping lives in `src/mapping.ts`. API clients in `src/kaneo.ts` and `src/libredesk.ts`.
 
-All containers use `json-file` driver with `max-size: 10m` and `max-file: 3` to prevent disk fill-up.
+**Config**: Add these to `.env` (see `.env.example`):
 
-## Configuration
+```
+KANEO_API_URL=http://kaneo:1337/api
+KANEO_API_KEY=<from Kaneo Settings → Account → API Keys>
+KANEO_WEBHOOK_SECRET=<shared secret>
+KANEO_PROJECT_ID=<project where tasks are created>
 
-All vars live in `.env` at the repo root. LibreDesk uses `LIBREDESK_` env vars with `__` as separator. Kaneo uses standard `DATABASE_URL`, `REDIS_URL`, etc.
+LIBREDESK_API_URL=http://libredesk:9090/api/v1
+LIBREDESK_API_KEY=<from Admin → Teammate → Agent → Edit>
+LIBREDESK_API_SECRET=<corresponding secret>
+LIBREDESK_WEBHOOK_SECRET=<shared secret>
+```
 
-## Database init
+**Setup in UIs**:
+- **Kaneo**: Project Settings → Integrations → Generic Webhook → `http://elysia:3000/webhooks/kaneo`
+- **LibreDesk**: Admin → Integrations → Webhooks → `http://elysia:3000/webhooks/libredesk`
 
-`libredesk-db-init` is a one-shot sidecar (postgres:16-alpine image) that creates `libredesk_db` and `kaneo_db` if they don't exist. It depends on postgres being healthy and runs before libredesk starts.
+## Infrastructure (Podman Compose)
+
+All services run via **Podman** (not Docker). Must run from repo root where `.env` lives.
+
+| Service | Container name | Port | Notes |
+|---------|---------------|------|-------|
+| PostgreSQL | `isc_shared_db` | —① | v16-alpine, DB init via sidecar |
+| Redis | `isc_shared_redis` | —① | v7-alpine, no RDB/AOF, LRU eviction |
+| Kaneo | `isc_kaneo_app` | 5173 | Kanban board |
+| LibreDesk | `isc_libredesk_app` | 9090 | Helpdesk |
+| MinIO | `isc_minio_storage` | 9000 | S3-compatible (console 9001) |
+
+① Postgres (5432) and Redis (6379) **not exposed** to host — internal compose network only.
+
+Compose file: `.docker/compose.yml` (not `docker-compose.yml`).
+
+### DB init
+
+`libredesk-db-init` is a one-shot sidecar that creates `libredesk_db` and `kaneo_db`:
 
 ```bash
 podman compose -f .docker/compose.yml logs libredesk-db-init
 ```
 
-## Container conventions
+### Conventions
 
-- All containers prefixed `isc_`
-- Labels `app=isc-servicedesk` and `tier={data,app,init,storage}` for filtering
-- LibreDesk runs `--install --upgrade` on start via compose `command`
-- LibreDesk uploads stored on local volume (`libredesk_uploads`)
+- Containers prefixed `isc_`
+- Labels `app=isc-servicedesk`, `tier={data,app,init,storage}`
+- LibreDesk runs `--install --upgrade` on start
+- LibreDesk uploads on local volume `libredesk_uploads`
 
-## Setup
+## Configuration
 
-```bash
-podman compose -f .docker/compose.yml up -d
-```
+All vars in `.env` at repo root. **Never commit `.env`** — copy `.env.example`.
 
-Healthchecks run every 30s (except Kaneo at 60s start_period).
+- LibreDesk: `LIBREDESK_` prefix, `__` as separator (e.g. `LIBREDESK_APP__SERVER__ADDRESS`)
+- Kaneo: standard `DATABASE_URL`, `REDIS_URL`, etc.
+- ⚠️ `.env` contains live SMTP credentials — handle with care
 
-## Solución de problemas
+## Troubleshooting
 
-### `libredesk-db-init` falla con "no password supplied"
+### `libredesk-db-init` fails with "no password supplied"
 
-Asegúrate de ejecutar `podman compose` desde la raíz del repo (donde está `.env`):
+Run `podman compose` from repo root (where `.env` is):
 
 ```bash
 podman compose -f .docker/compose.yml down
 podman compose -f .docker/compose.yml up -d
 ```
 
-### Verificar límites de recursos
+### Check resource usage
 
 ```bash
 podman stats --no-stream
