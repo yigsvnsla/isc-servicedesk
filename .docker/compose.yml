@@ -143,6 +143,7 @@ services:
       libredesk-db-init:
         condition: service_completed_successfully
     volumes:
+      - ./libredesk-config.toml:/libredesk/custom.toml:ro,Z
       - libredesk_uploads:/libredesk/uploads:rw
     deploy:
       resources:
@@ -156,7 +157,35 @@ services:
       - |
         ./libredesk --install --idempotent-install --yes --config "" && \
         ./libredesk --upgrade --yes --config "" && \
-        exec ./libredesk --config ""
+        exec ./libredesk --config /libredesk/custom.toml
+
+  elysia:
+    build:
+      context: ..
+      dockerfile: .docker/Containerfile
+    image: ghcr.io/anomalyco/isc-servicedesk:latest
+    container_name: isc_elysia_bridge
+    labels:
+      app: isc-servicedesk
+      tier: app
+    ports:
+      - "3000:3000"
+    env_file:
+      - ../.env
+    restart: unless-stopped
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+    logging: *default-logging
 
   minio:
     image: minio/minio:latest

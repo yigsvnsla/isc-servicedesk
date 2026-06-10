@@ -8,10 +8,13 @@ Two layers: **infrastructure** (Podman Compose) and **application** (Bun/Elysia 
 # Dev server (Elysia on :3000)
 bun run dev
 
-# Infrastructure
+# Infrastructure (production — builds runner stage)
 podman compose -f .docker/compose.yml up -d
 podman compose -f .docker/compose.yml down
 podman compose -f .docker/compose.yml logs -f <service>
+
+# Dev mode (hot-reload with mounted source)
+podman compose -f .docker/compose.yml -f .docker/compose.dev.yml up -d
 ```
 
 ## Application (Bun + Elysia)
@@ -69,7 +72,10 @@ All services run via **Podman** (not Docker). Must run from repo root where `.en
 
 ① Postgres (5432) and Redis (6379) **not exposed** to host — internal compose network only.
 
-Compose file: `.docker/compose.yml` (not `docker-compose.yml`).
+Compose files:
+- `.docker/compose.yml` — production stack (builds `runner` stage, uses pre-built dist)
+- `.docker/compose.dev.yml` — dev overrides (builds `deps` stage, mounts source, hot-reload via `--watch`)
+- ⚠️ Always use explicit `-f .docker/compose.yml` for production. **Never** rely on auto-merge from `compose.override.yml` (now renamed to `compose.dev.yml`).
 
 ### DB init
 

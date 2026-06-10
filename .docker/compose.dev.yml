@@ -1,0 +1,7 @@
+services:
+  elysia:
+    build:
+      target: deps
+    volumes:
+      - ..:/app:Z
+    command: ["bun", "run", "--watch", "src/index.ts"]

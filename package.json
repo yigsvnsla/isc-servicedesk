@@ -2,11 +2,22 @@
   "name": "app",
   "version": "1.0.50",
   "scripts": {
+    "build": "bun build src/index.ts --target bun --outdir ./dist",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "bun run --watch src/index.ts"
   },
   "dependencies": {
-    "elysia": "latest"
+    "@better-fetch/fetch": "^1.1.21",
+    "@elysia/cors": "^1.4.2",
+    "@elysia/openapi": "^1.4.15",
+    "@elysia/server-timing": "^1.4.1",
+    "@yolk-oss/elysia-env": "^3.0.1",
+    "elysia": "^1.4.28",
+    "elysia-healthcheck": "^1.0.0",
+    "elysia-http-exception": "^0.1.5",
+    "logestic": "^1.2.4",
+    "typebox": "^1.2.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "bun-types": "latest"

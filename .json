@@ -1,0 +1,116 @@
+{
+  "event": "conversation.created",
+  "payload": {
+    "id": 15,
+    "created_at": "2026-06-04T15: 51: 08.283607Z",
+    "updated_at": "2026-06-04T15: 51: 08.311605Z",
+    "uuid": "902768a5-c1e1-4225-825a-cdce71567cb7",
+    "contact_id": 15,
+    "inbox_id": 1,
+    "closed_at": null,
+    "resolved_at": null,
+    "reference_number": "114",
+    "priority": null,
+    "priority_id": null,
+    "status": "Open",
+    "status_id": 1,
+    "first_reply_at": null,
+    "last_reply_at": null,
+    "assigned_user_id": null,
+    "assigned_team_id": null,
+    "waiting_since": "2026-06-04T15: 51: 08.31144Z",
+    "subject": "Reunión con Integrity Solutions | Banco Bolivariano ",
+    "inbox_mail": "jesus.guzman@integritysolutions.com.ec",
+    "inbox_reply_to": "",
+    "inbox_name": "jesus.guzman@integritysolutions.com.ec inbox",
+    "inbox_channel": "email",
+    "tags": [],
+    "meta": {},
+    "custom_attributes": {},
+    "last_message_at": "2026-06-04T15: 51: 08.2955Z",
+    "last_message": "",
+    "last_message_sender": "contact",
+    "last_interaction": "",
+    "last_interaction_at": "2026-06-04T15: 51: 08.2955Z",
+    "last_interaction_sender": "contact",
+    "contact": {
+      "id": 15,
+      "created_at": "2026-06-04T15: 51: 08.271307Z",
+      "updated_at": "2026-06-04T15: 51: 08.271307Z",
+      "first_name": "Gilda",
+      "last_name": "Pincay",
+      "email": "gilda.pincay@integritysolutions.com.ec",
+      "type": "contact",
+      "availability_status": "offline",
+      "avatar_url": null,
+      "phone_number": null,
+      "phone_number_country_code": null,
+      "country": null,
+      "custom_attributes": {},
+      "enabled": true,
+      "last_active_at": null,
+      "last_login_at": null,
+      "external_user_id": null
+    },
+    "sla_policy_id": null,
+    "sla_policy_name": null,
+    "applied_sla_id": null,
+    "first_response_deadline_at": null,
+    "resolution_deadline_at": null,
+    "next_response_deadline_at": null,
+    "next_response_met_at": null,
+    "previous_conversations": null
+  },
+  "timestamp": "2026-06-04T15: 51: 08Z"
+}
+
+
+
+
+{
+  "event": "message.created",
+  "payload": {
+    "id": 91,
+    "created_at": "2026-06-04T15:51:08.2955Z",
+    "updated_at": "2026-06-04T15:51:08.2955Z",
+    "uuid": "50aa757b-63cc-4602-ae0d-e151a5856a21",
+    "type": "incoming",
+    "status": "received",
+    "conversation_id": 15,
+    "conversation_uuid": "902768a5-c1e1-4225-825a-cdce71567cb7",
+    "content": "",
+    "text_content": "",
+    "content_type": "text",
+    "private": false,
+    "sender_id": 15,
+    "sender_type": "contact",
+    "meta": {
+      "cc": [],
+      "to": [
+        "ana.romero@integritysolutions.com.ec",
+        "jcaicedo@bolivariano.com",
+        "jesus.guzman@integritysolutions.com.ec",
+        "ricardo.garces@integritysolutions.com.ec"
+      ],
+      "bcc": [],
+      "from": [
+        "gilda.pincay@integritysolutions.com.ec"
+      ],
+      "subject": "Reunión con Integrity Solutions | Banco Bolivariano "
+    },
+    "attachments": [],
+    "author": {
+      "id": 15,
+      "first_name": "Gilda",
+      "last_name": "Pincay",
+      "email": "gilda.pincay@integritysolutions.com.ec",
+      "avatar_url": null,
+      "availability_status": "offline",
+      "type": "contact",
+      "last_active_at": null
+    }
+  },
+  "timestamp": "2026-06-04T15:51:08Z"
+}
+
+
