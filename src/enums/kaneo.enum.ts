@@ -1,0 +1,29 @@
+export enum KANEO_TASK_PRIORITY {
+  NONE,
+  LOW,
+  MEDIUM,
+  HIGH,
+  URGENT,
+}
+
+export const KANEO_TASK_PRIORITY_VALUE = {
+  [KANEO_TASK_PRIORITY.NONE]: "no-priority",
+  [KANEO_TASK_PRIORITY.LOW]: "low",
+  [KANEO_TASK_PRIORITY.MEDIUM]: "medium",
+  [KANEO_TASK_PRIORITY.HIGH]: "high",
+  [KANEO_TASK_PRIORITY.URGENT]: "urgent",
+} as const;
+
+export enum KANEO_TASK_STATUS {
+  IN_TODO,
+  IN_PROGRESS,
+  IN_REVIEW,
+  DONE,
+}
+
+export const KANEO_TASK_STATUS_VALUE = {
+  [KANEO_TASK_STATUS.IN_TODO]: "to-do",
+  [KANEO_TASK_STATUS.IN_PROGRESS]: "In Progress",
+  [KANEO_TASK_STATUS.IN_REVIEW]: "In Review",
+  [KANEO_TASK_STATUS.DONE]: "Done",
+} as const;

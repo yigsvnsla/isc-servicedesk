@@ -1,10 +1,10 @@
 const KANEO_PROJECT_ID = process.env.KANEO_PROJECT_ID || "";
 
-interface LibredeskWebhookPayload {
-  event: string;
-  timestamp: string;
-  payload: Record<string, unknown>;
-}
+// interface LibredeskWebhookPayload {
+//   event: string;
+//   timestamp: string;
+//   payload: Record<string, unknown>;
+// }
 
 interface KaneoWebhookPayload {
   event: string;
@@ -78,68 +78,68 @@ export interface MappedAction {
   payload: Record<string, unknown>;
 }
 
-export function mapLibredeskEvent(
-  webhook: LibredeskWebhookPayload
-): MappedAction {
-  const event = webhook.event;
-  const p = webhook.payload;
+// export function mapLibredeskEvent(
+//   webhook: LibredeskWebhookPayload
+// ): MappedAction {
+//   const event = webhook.event;
+//   const p = webhook.payload;
 
-  switch (event) {
-    case "conversation.created": {
-      return {
-        type: "create_task",
-        payload: {
-          projectId: KANEO_PROJECT_ID,
-          title: (p as any).subject || "Nuevo ticket de soporte",
-          description: `Conversación #${(p as any).reference_number} de ${(p as any).contact?.email || "desconocido"}`,
-          status: statusFromLibredesk((p as any).status || "Open"),
-          priority: priorityFromLibredesk((p as any).priority || "Medium"),
-        },
-      };
-    }
+//   switch (event) {
+//     case "conversation.created": {
+//       return {
+//         type: "create_task",
+//         payload: {
+//           projectId: KANEO_PROJECT_ID,
+//           title: (p as any).subject || "Nuevo ticket de soporte",
+//           description: `Conversación #${(p as any).reference_number} de ${(p as any).contact?.email || "desconocido"}`,
+//           status: statusFromLibredesk((p as any).status || "Open"),
+//           priority: priorityFromLibredesk((p as any).priority || "Medium"),
+//         },
+//       };
+//     }
 
-    case "conversation.status_changed": {
-      return {
-        type: "update_task_status",
-        payload: {
-          taskId: (p as any).conversation_uuid,
-          status: statusFromLibredesk((p as any).new_status || "Open"),
-        },
-      };
-    }
+//     case "conversation.status_changed": {
+//       return {
+//         type: "update_task_status",
+//         payload: {
+//           taskId: (p as any).conversation_uuid,
+//           status: statusFromLibredesk((p as any).new_status || "Open"),
+//         },
+//       };
+//     }
 
-    case "conversation.assigned": {
-      return {
-        type: "ignore",
-        payload: { note: "Assignment changes not mapped to Kaneo" },
-      };
-    }
+//     case "conversation.assigned": {
+//       return {
+//         type: "ignore",
+//         payload: { note: "Assignment changes not mapped to Kaneo" },
+//       };
+//     }
 
-    case "conversation.tags_changed": {
-      return {
-        type: "ignore",
-        payload: { note: "Tag changes not mapped to Kaneo" },
-      };
-    }
+//     case "conversation.tags_changed": {
+//       return {
+//         type: "ignore",
+//         payload: { note: "Tag changes not mapped to Kaneo" },
+//       };
+//     }
 
-    case "message.created": {
-      const senderType = (p as any).sender_type;
-      if (senderType !== "contact") {
-        return { type: "ignore", payload: { note: "Agent messages ignored" } };
-      }
-      return {
-        type: "add_comment",
-        payload: {
-          taskId: (p as any).conversation_id,
-          content: (p as any).text_content || "(sin contenido)",
-        },
-      };
-    }
+//     case "message.created": {
+//       const senderType = (p as any).sender_type;
+//       if (senderType !== "contact") {
+//         return { type: "ignore", payload: { note: "Agent messages ignored" } };
+//       }
+//       return {
+//         type: "add_comment",
+//         payload: {
+//           taskId: (p as any).conversation_id,
+//           content: (p as any).text_content || "(sin contenido)",
+//         },
+//       };
+//     }
 
-    default:
-      return { type: "ignore", payload: { event } };
-  }
-}
+//     default:
+//       return { type: "ignore", payload: { event } };
+//   }
+// }
 
 export function mapKaneoEvent(
   webhook: KaneoWebhookPayload

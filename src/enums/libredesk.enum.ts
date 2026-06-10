@@ -1,0 +1,47 @@
+export enum LIBREDESK_EVENTS {
+  TEST,
+  CONVERSATION_CREATED,
+  //
+  TICKET_UPDATED,
+  TICKET_DELETED,
+  COMMENT_CREATED,
+  COMMENT_UPDATED,
+  COMMENT_DELETED,
+}
+
+export const LIBREDESK_EVENTS_TAGS = {
+  [LIBREDESK_EVENTS.TEST]: "webhook.test",
+  [LIBREDESK_EVENTS.CONVERSATION_CREATED]: "conversation.created",
+  //
+  [LIBREDESK_EVENTS.TICKET_UPDATED]: "ticket.updated",
+  [LIBREDESK_EVENTS.TICKET_DELETED]: "ticket.deleted",
+  [LIBREDESK_EVENTS.COMMENT_CREATED]: "comment.created",
+  [LIBREDESK_EVENTS.COMMENT_UPDATED]: "comment.updated",
+  [LIBREDESK_EVENTS.COMMENT_DELETED]: "comment.deleted",
+} as const;
+
+export enum LIBREDESK_STATUS {
+  OPEN,
+  SNOOZED,
+  CLOSE,
+  RESOLVED,
+}
+
+export const LIBREDESK_STATUS_VALUE = {
+  [LIBREDESK_STATUS.OPEN]: "Open",
+  [LIBREDESK_STATUS.SNOOZED]: "Snoozed",
+  [LIBREDESK_STATUS.CLOSE]: "Close",
+  [LIBREDESK_STATUS.RESOLVED]: "Resolved",
+} as const;
+
+export enum LIBREDESK_PRIORITY {
+  LOW,
+  MEDIUM,
+  HIGH,
+}
+
+export const LIBREDESK_PRIORITY_VALUE = {
+  [LIBREDESK_PRIORITY.LOW]: "Low",
+  [LIBREDESK_PRIORITY.MEDIUM]: "Medium",
+  [LIBREDESK_PRIORITY.HIGH]: "High",
+} as const;
