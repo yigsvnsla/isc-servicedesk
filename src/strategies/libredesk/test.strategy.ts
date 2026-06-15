@@ -1,5 +1,5 @@
 import { Result } from "../../core/Result";
-import { LibredeskWebhookStrategy } from "../../interfaces/LibredeskWebhookStrategy.interface";
+import { LibredeskWebhookStrategy } from "../../interfaces/libredesk-webhook-strategy.interface";
 import { LibredeskTestPayload, LibredeskWebhook } from "../../schemas/libredesk.schema";
 import { $kaneoClient } from "../../clients/kaneo.client";
 import { ServiceUnavailableException, HttpException } from "elysia-http-exception";
@@ -9,12 +9,7 @@ export class WebhookTestStrategy implements LibredeskWebhookStrategy<LibredeskTe
 
   public async execute(_payload: LibredeskWebhook<LibredeskTestPayload>): Promise<Result<KaneoHealthChecked, HttpException>> {
     
-    const { data, error } = await $kaneoClient("@get/health", {
-      headers: {
-        authorization:
-          "Bearer zeznbIZkjkGGMZfFUEDZnuUUslEqYsoztvHdzYZWqunLxWzNWUOdgwHrZGXatmvg",
-      },
-    });
+    const { data, error } = await $kaneoClient("@get/health");
 
     if (error) return Result.failure(new ServiceUnavailableException());
 

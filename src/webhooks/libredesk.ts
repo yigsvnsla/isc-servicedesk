@@ -1,7 +1,7 @@
-import { LibredeskStrategyRegistry } from "../libredesk";
+import { LibredeskStrategyRegistry } from "../strategies/libredesk.strategies";
 import { EnvSchema } from "../schemas/env.schema";
 import { HeadersSchema } from "../schemas/headers.schema";
-import { WebhookPayload } from "../schemas/libredesk.schema";
+import { LibredeskWebhook } from "../schemas/libredesk.schema";
 import {
   computeHmac,
   extractSignatureFromHeaders,
@@ -12,21 +12,15 @@ export interface HandleLibredeskWebhookResponse {
   body: string;
 }
 
-export interface HandleLibredeskWebhookParams {
+export interface HandleLibredeskWebhookParams<T> {
   env: EnvSchema;
   headers: HeadersSchema;
-  body: WebhookPayload<unknown>;
+  body: LibredeskWebhook<T>;
 }
 
-type HandleLibredeskWebhook = (
-  params: HandleLibredeskWebhookParams,
-) => Promise<HandleLibredeskWebhookResponse>;
+type HandleLibredeskWebhook = (params: HandleLibredeskWebhookParams<unknown>) => Promise<HandleLibredeskWebhookResponse>;
 
-export const handleLibredeskWebhook: HandleLibredeskWebhook = async ({
-  headers,
-  env,
-  body,
-}) => {
+export const handleLibredeskWebhook: HandleLibredeskWebhook = async ({headers, env, body}) => {
   console.log("[libredesk-webhook] Verifying webhook signature...");
 
   const rawBody = JSON.stringify(body);
@@ -45,8 +39,7 @@ export const handleLibredeskWebhook: HandleLibredeskWebhook = async ({
     return { status: 401, body: "Invalid signature" };
   }
 
-    console.log("[libredesk-webhook] Valid webhook signature...");
-
+  console.log("[libredesk-webhook] Valid webhook signature...");
 
   const strategy = LibredeskStrategyRegistry.get(body.event);
 
@@ -57,77 +50,11 @@ export const handleLibredeskWebhook: HandleLibredeskWebhook = async ({
     return { status: 400, body: "Invalid event" };
   }
 
-  await strategy.handle(body);
+  const { isSuccess, error } = await strategy.handle(body);
 
-  return { status: 200, body: "OK" };
+  if (isSuccess) return { status: 200, body: "OK" };
+
+  console.log(error);
+
+  return { status: 400, body: "error dispatch event" };
 };
-
-// export async function handleLibredeskWebhook({
-//   rawBody,
-//   headers,
-// }: HandleLibredeskWebhookParams): Promise<{ status: number; body: string }> {
-//   const signature = headers["x-libredesk-signature"] || "";
-//   const receivedSig = signature.replace("sha256=", "");
-
-//   if (WEBHOOK_SECRET) {
-//     const expectedSig = await computeHmac(WEBHOOK_SECRET, rawBody);
-//     if (expectedSig !== receivedSig) {
-//       console.error("[libredesk-webhook] Invalid signature", {
-//         received: receivedSig,
-//         expected: expectedSig,
-//       });
-//       return { status: 401, body: "Invalid signature" };
-//     }
-//   }
-
-//   let event: Record<string, unknown>;
-//   try {
-//     event = JSON.parse(rawBody);
-//   } catch {
-//     return { status: 400, body: "Invalid JSON" };
-//   }
-
-//   const action = mapLibredeskEvent(event as any);
-//   console.log(
-//     `[libredesk-webhook] ${event.event} → ${action.type}`,
-//     action.payload,
-//   );
-
-//   try {
-//     switch (action.type) {
-//       case "create_task": {
-//         const { projectId, title, description, status, priority } =
-//           action.payload as any;
-//         await createTask(projectId, { title, description, status, priority });
-//         break;
-//       }
-//       case "update_task_status": {
-//         const { taskId, status } = action.payload as any;
-//         await updateTaskStatus(taskId, status);
-//         break;
-//       }
-//       case "update_task_priority": {
-//         const { taskId, priority } = action.payload as any;
-//         await updateTaskPriority(taskId, priority);
-//         break;
-//       }
-//       case "update_task_title": {
-//         const { taskId, title } = action.payload as any;
-//         await updateTaskTitle(taskId, title);
-//         break;
-//       }
-//       case "add_comment": {
-//         const { taskId, content } = action.payload as any;
-//         await addComment(taskId, { content });
-//         break;
-//       }
-//       case "ignore":
-//         break;
-//     }
-//   } catch (err) {
-//     console.error("[libredesk-webhook] Error:", err);
-//     return { status: 500, body: "Internal error" };
-//   }
-
-//   return { status: 200, body: "OK" };
-// }

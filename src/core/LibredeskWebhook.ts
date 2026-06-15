@@ -1,25 +1,24 @@
 import { HttpException } from "elysia-http-exception";
-import { LibredeskWebhookStrategy } from "../interfaces/LibredeskWebhookStrategy.interface";
-import { WebhookPayload } from "../schemas/libredesk.schema";
+import { LibredeskWebhookStrategy } from "../interfaces/libredesk-webhook-strategy.interface";
+import { LibredeskWebhook as WebHook } from "../schemas/libredesk.schema";
 import { Result } from "./Result";
 
-export class LibredeskWebhook<T = unknown> {
-  private _strategy: LibredeskWebhookStrategy<unknown, T>;
+export class LibredeskWebhook<P = unknown, T = unknown> {
+  private _strategy: LibredeskWebhookStrategy<P, T>;
 
-  constructor(strategy: LibredeskWebhookStrategy<unknown, T>) {
+  constructor(strategy: LibredeskWebhookStrategy<P, T>) {
     this._strategy = strategy;
   }
 
-  public set strategy(strategy: LibredeskWebhookStrategy<unknown, T>) {
+  public set strategy(strategy: LibredeskWebhookStrategy<P, T>) {
     this._strategy = strategy;
   }
 
-  static build<T>(strategy: LibredeskWebhookStrategy<unknown, T>): LibredeskWebhook<T> {
+  static build<P, T>(strategy: LibredeskWebhookStrategy<P, T>): LibredeskWebhook<P, T> {
     return new LibredeskWebhook(strategy);
   }
-  public async handle(payload: WebhookPayload<unknown>): Promise<Result<T, HttpException>>{
-     return this._strategy.execute(payload);
+
+  public async handle(payload: WebHook<P>): Promise<Result<T, HttpException>> {
+    return this._strategy.execute(payload);
   }
 }
-
-

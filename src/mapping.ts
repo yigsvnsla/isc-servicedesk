@@ -6,21 +6,21 @@ const KANEO_PROJECT_ID = process.env.KANEO_PROJECT_ID || "";
 //   payload: Record<string, unknown>;
 // }
 
-interface KaneoWebhookPayload {
-  event: string;
-  timestamp: string;
-  project: { id: string; name: string; workspaceId: string };
-  task: {
-    id: string;
-    number: string;
-    title: string;
-    status: string;
-    priority: string;
-    url: string;
-  };
-  actor: { id: string | null; name: string | null };
-  data: Record<string, unknown>;
-}
+// interface KaneoWebhookPayload {
+//   event: string;
+//   timestamp: string;
+//   project: { id: string; name: string; workspaceId: string };
+//   task: {
+//     id: string;
+//     number: string;
+//     title: string;
+//     status: string;
+//     priority: string;
+//     url: string;
+//   };
+//   actor: { id: string | null; name: string | null };
+//   data: Record<string, unknown>;
+// }
 
 function statusFromLibredesk(libredeskStatus: string): string {
   const map: Record<string, string> = {
@@ -141,67 +141,67 @@ export interface MappedAction {
 //   }
 // }
 
-export function mapKaneoEvent(
-  webhook: KaneoWebhookPayload
-): MappedAction {
-  const event = webhook.event;
-  const task = webhook.task;
+// export function mapKaneoEvent(
+//   webhook: KaneoWebhookPayload
+// ): MappedAction {
+//   const event = webhook.event;
+//   const task = webhook.task;
 
-  switch (event) {
-    case "task.created": {
-      return {
-        type: "create_conversation",
-        payload: {
-          subject: task.title,
-          contact: {
-            email: `tarea-${task.number}@kaneo.local`,
-            first_name: webhook.actor?.name || "Kaneo",
-          },
-          message: {
-            content: `Tarea creada: ${task.title}\n${task.url}`,
-          },
-        },
-      };
-    }
+//   switch (event) {
+//     case "task.created": {
+//       return {
+//         type: "create_conversation",
+//         payload: {
+//           subject: task.title,
+//           contact: {
+//             email: `tarea-${task.number}@kaneo.local`,
+//             first_name: webhook.actor?.name || "Kaneo",
+//           },
+//           message: {
+//             content: `Tarea creada: ${task.title}\n${task.url}`,
+//           },
+//         },
+//       };
+//     }
 
-    case "task.status_changed": {
-      return {
-        type: "update_conversation_status",
-        payload: {
-          uuid: task.id,
-          status: statusFromKaneo(task.status),
-        },
-      };
-    }
+//     case "task.status_changed": {
+//       return {
+//         type: "update_conversation_status",
+//         payload: {
+//           uuid: task.id,
+//           status: statusFromKaneo(task.status),
+//         },
+//       };
+//     }
 
-    case "task.priority_changed": {
-      return {
-        type: "update_conversation_priority",
-        payload: {
-          uuid: task.id,
-          priority: priorityFromKaneo(task.priority),
-        },
-      };
-    }
+//     case "task.priority_changed": {
+//       return {
+//         type: "update_conversation_priority",
+//         payload: {
+//           uuid: task.id,
+//           priority: priorityFromKaneo(task.priority),
+//         },
+//       };
+//     }
 
-    case "task.title_changed": {
-      return {
-        type: "ignore",
-        payload: { note: "Title changes not synced to LibreDesk" },
-      };
-    }
+//     case "task.title_changed": {
+//       return {
+//         type: "ignore",
+//         payload: { note: "Title changes not synced to LibreDesk" },
+//       };
+//     }
 
-    case "task.comment_created": {
-      return {
-        type: "send_message",
-        payload: {
-          conversationId: task.id,
-          content: (webhook.data as any).comment || "(sin comentario)",
-        },
-      };
-    }
+//     case "task.comment_created": {
+//       return {
+//         type: "send_message",
+//         payload: {
+//           conversationId: task.id,
+//           content: (webhook.data as any).comment || "(sin comentario)",
+//         },
+//       };
+//     }
 
-    default:
-      return { type: "ignore", payload: { event } };
-  }
-}
+//     default:
+//       return { type: "ignore", payload: { event } };
+//   }
+// }

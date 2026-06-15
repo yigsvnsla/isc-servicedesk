@@ -65,6 +65,72 @@
 }
 
 
+{
+  "event": "conversation.created",
+  "payload": {
+    "id": 27,
+    "created_at": "2026-06-10T17:26:02.805965Z",
+    "updated_at": "2026-06-10T17:26:02.905753Z",
+    "uuid": "5ed44b77-97d5-4a0f-b686-7b766da80361",
+    "contact_id": 6,
+    "inbox_id": 1,
+    "closed_at": null,
+    "resolved_at": null,
+    "reference_number": "126",
+    "priority": null,
+    "priority_id": null,
+    "status": "Open",
+    "status_id": 1,
+    "first_reply_at": null,
+    "last_reply_at": null,
+    "assigned_user_id": null,
+    "assigned_team_id": null,
+    "waiting_since": "2026-06-10T17:26:02.905439Z",
+    "subject": "Urgent: SLA Breach for Conversation 122 for First response",
+    "inbox_mail": "jesus.guzman@integritysolutions.com.ec",
+    "inbox_reply_to": "",
+    "inbox_name": "jesus.guzman@integritysolutions.com.ec inbox",
+    "inbox_channel": "email",
+    "tags": [],
+    "meta": {},
+    "custom_attributes": {},
+    "last_message_at": "2026-06-10T17:26:02.867204Z",
+    "last_message": "werty test templatennThis is an urgent alert that the SLA for conversation 122 has been breached for First response. Please take immediate action.nnDetails:n- Conversation reference number: 122n- Metric: First responsen- Overdue by: 0 minutesnnView ConversationnnBest regards,nLibredesk",
+    "last_message_sender": "contact",
+    "last_interaction": "werty test templatennThis is an urgent alert that the SLA for conversation 122 has been breached for First response. Please take immediate action.nnDetails:n- Conversation reference number: 122n- Metric: First responsen- Overdue by: 0 minutesnnView ConversationnnBest regards,nLibredesk",
+    "last_interaction_at": "2026-06-10T17:26:02.867204Z",
+    "last_interaction_sender": "contact",
+    "contact": {
+      "id": 6,
+      "created_at": "2026-05-29T21:13:42.411708Z",
+      "updated_at": "2026-05-29T21:13:42.411708Z",
+      "first_name": "integritysolutions.com.ec",
+      "last_name": "",
+      "email": "jesus.guzman@integritysolutions.com.ec",
+      "type": "contact",
+      "availability_status": "offline",
+      "avatar_url": null,
+      "phone_number": null,
+      "phone_number_country_code": null,
+      "country": null,
+      "custom_attributes": {},
+      "enabled": true,
+      "last_active_at": null,
+      "last_login_at": null,
+      "external_user_id": null
+    },
+    "sla_policy_id": null,
+    "sla_policy_name": null,
+    "applied_sla_id": null,
+    "first_response_deadline_at": null,
+    "resolution_deadline_at": null,
+    "next_response_deadline_at": null,
+    "next_response_met_at": null,
+    "previous_conversations": null
+  },
+  "timestamp": "2026-06-10T17:26:02Z"
+}
+
 
 
 {

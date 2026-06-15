@@ -14,16 +14,15 @@ export const LibredeskConversationStatus = t.Union([
   t.Literal(LIBREDESK_STATUS_VALUE[LIBREDESK_STATUS.CLOSE]),
   t.Literal(LIBREDESK_STATUS_VALUE[LIBREDESK_STATUS.RESOLVED]),
 ]);
-export type LibredeskConversationStatus =
-  (typeof LibredeskConversationStatus)["static"];
+
+export type LibredeskConversationStatus = (typeof LibredeskConversationStatus)["static"];
 
 export const LibredeskConversationPriority = t.Union([
   t.Literal(LIBREDESK_PRIORITY_VALUE[LIBREDESK_PRIORITY.LOW]),
   t.Literal(LIBREDESK_PRIORITY_VALUE[LIBREDESK_PRIORITY.MEDIUM]),
   t.Literal(LIBREDESK_PRIORITY_VALUE[LIBREDESK_PRIORITY.HIGH]),
 ]);
-export type LibredeskConversationPriority =
-  (typeof LibredeskConversationPriority)["static"];
+export type LibredeskConversationPriority = (typeof LibredeskConversationPriority)["static"];
 
 // ---
 export const LibredeskTag = t.Object({}, { additionalProperties: true });
@@ -37,17 +36,11 @@ export const LibredeskContactSchema = t.Object({
   id: t.Number(),
   created_at: t
     .Transform(t.String())
-    .Decode(
-      (value) =>
-        new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-    )
+    .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
     .Encode((value) => value.toISOString()),
   updated_at: t
     .Transform(t.String())
-    .Decode(
-      (value) =>
-        new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-    )
+    .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
     .Encode((value) => value.toISOString()),
   first_name: t.String(),
   last_name: t.String(),
@@ -77,17 +70,11 @@ const LibredeskConversationCreatedPayload = t.Object({
   id: t.Number(),
   created_at: t
     .Transform(t.String())
-    .Decode(
-      (value) =>
-        new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-    )
+    .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
     .Encode((value) => value.toISOString()),
   updated_at: t
     .Transform(t.String())
-    .Decode(
-      (value) =>
-        new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-    )
+    .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
     .Encode((value) => value.toISOString()),
   uuid: t.String({ format: "uuid" }),
   contact_id: t.Number(),
@@ -106,10 +93,7 @@ const LibredeskConversationCreatedPayload = t.Object({
   waiting_since: t.Nullable(
     t
       .Transform(t.String())
-      .Decode(
-        (value) =>
-          new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-      )
+      .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
       .Encode((value) => value.toISOString()),
   ),
   subject: t.Nullable(t.String()),
@@ -123,10 +107,7 @@ const LibredeskConversationCreatedPayload = t.Object({
   last_message_at: t.Nullable(
     t
       .Transform(t.String())
-      .Decode(
-        (value) =>
-          new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-      )
+      .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
       .Encode((value) => value.toISOString()),
   ),
   last_message: t.Nullable(t.String()),
@@ -135,10 +116,7 @@ const LibredeskConversationCreatedPayload = t.Object({
   last_interaction_at: t.Nullable(
     t
       .Transform(t.String())
-      .Decode(
-        (value) =>
-          new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")),
-      )
+      .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
       .Encode((value) => value.toISOString()),
   ),
   last_interaction_sender: t.Literal("contact"),
@@ -155,6 +133,48 @@ const LibredeskConversationCreatedPayload = t.Object({
 
 export type LibredeskConversationCreatedPayload = (typeof LibredeskConversationCreatedPayload)["static"];
 
+// Conversation status changed
+export const LibredeskStatusChangedPayload = t.Object({
+  conversation_uuid: t.String(),
+  previous_status: t.String(),
+  new_status: LibredeskConversationStatus,
+  snooze_until: t.String(),
+  actor_id: t.Number(),
+  conversation: LibredeskConversationCreatedPayload,
+});
+
+export type LibredeskStatusChangedPayload = (typeof LibredeskStatusChangedPayload)["static"];
+
+// Conversation assigned
+const LibredeskAssignedPayload = t.Object({
+  conversation_uuid: t.String(),
+  assigned_to: t.Number(),
+  actor_id: t.Number(),
+  conversation: LibredeskConversationCreatedPayload,
+});
+
+export type LibredeskAssignedPayload = (typeof LibredeskAssignedPayload)["static"];
+
+// Message created
+const LibredeskMessagePayload = t.Object({
+  id: t.Number(),
+  created_at: t.String(),
+  updated_at: t.String(),
+  uuid: t.String(),
+  type: t.String(),
+  status: t.String(),
+  conversation_id: t.Number(),
+  content: t.String(),
+  text_content: t.String(),
+  content_type: t.String(),
+  private: t.Boolean(),
+  sender_id: t.Number(),
+  sender_type: t.Union([t.Literal("contact"), t.Literal("agent")]),
+  attachments: t.Array(t.Object({}, { additionalProperties: true })),
+});
+
+export type LibredeskMessagePayload = (typeof LibredeskMessagePayload)["static"];
+
 export const LibredeskWebhookSchema = <T extends TSchema>(payload: T) =>
   t.Object({
     event: t.String(),
@@ -163,6 +183,8 @@ export const LibredeskWebhookSchema = <T extends TSchema>(payload: T) =>
   });
 
 export const GenericLibredeskWebhookSchema = LibredeskWebhookSchema(t.Any());
+
+export type GenericLibredeskWebhookSchema = (typeof GenericLibredeskWebhookSchema)["static"];
 
 export type LibredeskWebhook<T = unknown> = {
   event: string;

@@ -5,21 +5,31 @@ import { env } from "@yolk-oss/elysia-env";
 import { httpExceptionPlugin } from "elysia-http-exception";
 import { envSchema } from "./schemas/env.schema";
 import { HeadersSchema } from "./schemas/headers.schema";
-import { healthcheckPlugin } from "elysia-healthcheck";
 import { GenericLibredeskWebhookSchema } from "./schemas/libredesk.schema";
 import { openapi } from "@elysia/openapi";
+import { healthcheckPlugin } from "elysia-healthcheck";
 
 new Elysia()
   .onError(({ error, code }) => {
     if (code === "VALIDATION") {
       console.log(error.message);
-      return error.detail(error.message);
+      return error.all
+        ? error.all.map((e: { message: string }) => e.message)
+        : error.message;
     }
   })
   .use(openapi())
   .use(env(envSchema, { prefix: "APP_" }))
-  .use(healthcheckPlugin())
   .use(httpExceptionPlugin())
+  .use(
+    healthcheckPlugin({
+      prefix: "/health",
+      paths: {
+        liveness: "/liveness",
+        readiness: "/readiness",
+      },
+    }),
+  )
   .post(
     "/webhooks/libredesk",
     async ({ headers, env, body }) =>
