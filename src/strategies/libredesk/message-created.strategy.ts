@@ -21,12 +21,14 @@ export class MessageCreatedStrategy implements LibredeskWebhookStrategy<Libredes
         return Result.failure(new ServiceUnavailableException());
       }
 
-      const { value: taskId } = await this._cache.get<string>(`id:${payload.conversation_id}`);
+      const cached = await this._cache.get<string>(`id:${payload.conversation_id}`);
 
-      if (!taskId) {
+      if (cached.isFailure) {
         console.warn(`[message-created] No task mapping for conversation ${payload.conversation_id}`);
         return Result.failure(new ServiceUnavailableException());
       }
+
+      const taskId = cached.value;
 
       const { error } = await $kaneoClient("@post/task/:id/comments", {
         params: { id: taskId },

@@ -16,12 +16,14 @@ export class ConversationStatusChangedStrategy implements LibredeskWebhookStrate
 
   async execute({ payload }: LibredeskWebhook<LibredeskStatusChangedPayload>): Promise<Result<KaneoHealthChecked, HttpException>> {
     try {
-      const { value: taskId, isFailure } = await this._cache.get<string>(`uuid:${payload.conversation_uuid}`);
+      const cached = await this._cache.get<string>(`uuid:${payload.conversation_uuid}`);
 
-      if (isFailure) {
+      if (cached.isFailure) {
         console.warn(`[status-changed] No task mapping for conversation ${payload.conversation_uuid}`);
         return Result.failure(new ServiceUnavailableException());
       }
+
+      const taskId = cached.value;
 
       const kaneoStatus = new LibredeskConversationStatusChangedToKaneoUpdateStatus(payload)
 

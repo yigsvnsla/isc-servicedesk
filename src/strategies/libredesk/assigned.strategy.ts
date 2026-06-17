@@ -22,12 +22,14 @@ export class ConversationAssignedStrategy implements LibredeskWebhookStrategy<Li
 
   async execute({ payload }: LibredeskWebhook<LibredeskAssignedPayload>): Promise<Result<KaneoHealthChecked, HttpException>> {
     try {
-      const { value: taskId } = await this._cache.get<string>(`uuid:${payload.conversation_uuid}`);
+      const cached = await this._cache.get<string>(`uuid:${payload.conversation_uuid}`);
 
-      if (!taskId) {
+      if (cached.isFailure) {
         console.warn(`[assigned] No task mapping for conversation ${payload.conversation_uuid}`);
         return Result.failure(new ServiceUnavailableException());
       }
+
+      const taskId = cached.value;
 
       const { error } = await $kaneoClient("@put/task/:id", {
         params: { id: taskId },

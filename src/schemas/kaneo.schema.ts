@@ -82,13 +82,16 @@ export const KaneoTaskCreated = t.Object({
   projectId: t.String(),
   position: t.Number(),
   number: t.Number(),
-  userId: t.String(),
+  userId: t.Nullable(t.String()),
   title: t.String(),
   description: t.String(),
   status: KaneoTaskStatus,
+  columnId: t.String(),
+  priority: KaneoTaskPriority,
+  startDate: t.Nullable(t.String({ format: "date-time" })),
+  dueDate: t.Nullable(t.String({ format: "date-time" })),
   createdAt: t.String({ format: "date-time" }),
-  startDate: t.String({ format: "date-time" }),
-  dueDate: t.String({ format: "date-time" }),
+  updatedAt: t.String({ format: "date-time" }),
 });
 
 export const KaneoTaskIdParams = t.Object({

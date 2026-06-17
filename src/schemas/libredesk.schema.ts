@@ -76,7 +76,7 @@ const LibredeskConversationCreatedPayload = t.Object({
     .Transform(t.String())
     .Decode((value) => new Date(value.replace(/(T\d{2}):\s*(\d{2}):\s*(\d{2})/, "$1:$2:$3")))
     .Encode((value) => value.toISOString()),
-  uuid: t.String({ format: "uuid" }),
+  uuid: t.String(),
   contact_id: t.Number(),
   inbox_id: t.Number(),
   closed_at: t.Nullable(t.String()),

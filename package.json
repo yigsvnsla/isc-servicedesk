@@ -4,25 +4,35 @@
   "scripts": {
     "build": "bun build src/index.ts --target bun --outdir ./dist",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun run --watch src/index.ts"
-
+    "dev": "bun run --watch src/index.ts",
+    "email:dev": "email dev --dir ./emails/templates --port 3001",
+    "email:render": "bun run emails/render.tsx",
+    "email:render:all": "bash emails/render-all.sh"
   },
   "dependencies": {
-    "@better-fetch/fetch": "^1.1.21",
+    "@better-fetch/fetch": "^1.3.1",
     "@elysia/cors": "^1.4.2",
     "@elysia/openapi": "^1.4.15",
     "@elysia/server-timing": "^1.4.1",
+    "@opencoredev/email-sdk": "^0.6.1",
+    "@react-email/components": "^1.0.12",
+    "@types/react": "^19.2.17",
     "@yolk-oss/elysia-env": "^3.0.1",
     "elysia": "^1.4.28",
     "elysia-healthcheck": "^1.0.0",
     "elysia-http-exception": "^0.1.5",
     "ioredis": "^5.11.1",
     "logestic": "^1.2.4",
-    "typebox": "^1.2.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-email": "6.6.0",
+    "typebox": "^1.2.11",
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "@react-email/ui": "6.6.0",
+    "bun-types": "latest",
+    "next": "*"
   },
   "module": "src/index.js"
 }

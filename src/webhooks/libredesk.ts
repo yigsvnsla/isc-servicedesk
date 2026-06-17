@@ -50,11 +50,11 @@ export const handleLibredeskWebhook: HandleLibredeskWebhook = async ({headers, e
     return { status: 400, body: "Invalid event" };
   }
 
-  const { isSuccess, error } = await strategy.handle(body);
+  const result = await strategy.handle(body);
 
-  if (isSuccess) return { status: 200, body: "OK" };
+  if (result.isSuccess) return { status: 200, body: "OK" };
 
-  console.log(error);
+  console.log(result.error);
 
   return { status: 400, body: "error dispatch event" };
 };
